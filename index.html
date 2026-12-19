@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personal Profile</title>
+  <style>
+    @property --ring-angle {
+      syntax: "<angle>";
+      inherits: false;
+      initial-value: 0deg;
+    }
+    @keyframes rotate-ring {
+      to { --ring-angle: 360deg; }
+    }
+    :root {
+      color-scheme: light;
+      --bg: #eef2f8;
+      --card: #ffffff;
+      --text: #18243a;
+      --muted: #53647c;
+      --line: #dce4ef;
+      --chip: #edf2ff;
+      --accent: #3d50b6;
+      --status-bg: #e8f6ee;
+      --status-text: #21633e;
+      --status-dot: #26965a;
+      --shadow: 0 20px 55px rgba(34, 52, 90, .12);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #111827;
+      --card: #1d293d;
+      --text: #f0f4ff;
+      --muted: #b3c2d9;
+      --line: #35445d;
+      --chip: #29385d;
+      --accent: #b1bfff;
+      --status-bg: #203b32;
+      --status-text: #a4e6ba;
+      --status-dot: #55cf83;
+      --shadow: 0 20px 55px rgba(0, 0, 0, .3);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .profile {
+      width: min(100%, 420px);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+    }
+    @media (hover: hover) {
+      .profile:hover {
+        transform: translateY(-4px);
+        border-color: var(--accent);
+        box-shadow: 0 24px 60px rgba(61, 80, 182, .2);
+      }
+    }
+    .banner {
+      height: 108px;
+      background: linear-gradient(120deg, #3449aa, #687be2 60%, #65b9c6);
+      position: relative;
+    }
+    .theme-toggle {
+      position: absolute;
+      display: inline-flex;
+      align-items: center;
+      top: 14px;
+      right: 14px;
+      border: 1px solid rgba(255,255,255,.55);
+      border-radius: 999px;
+      padding: 9px;
+      background: #243778;
+      color: white;
+      font: inherit;
+      font-size: .85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .theme-toggle svg { width: 17px; height: 17px; flex: none; }
+    .theme-toggle:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+    .content { padding: 0 28px 30px; }
+    .avatar-ring {
+      position: relative;
+      width: 84px;
+      height: 84px;
+      margin-top: -42px;
+      padding: 2px;
+      border-radius: 50%;
+      background: conic-gradient(from var(--ring-angle), #5264c8, #788ce0 35%, #65b9c6 60%, #5264c8 85%, #5264c8);
+      animation: rotate-ring 8s linear infinite;
+    }
+    .avatar {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 100%;
+      height: 100%;
+      border: 4px solid var(--card);
+      border-radius: 50%;
+      background: #dce4ff;
+      color: #3449aa;
+    }
+    .avatar svg { width: 42px; height: 42px; }
+    h1 { margin: 14px 0 2px; font-size: 1.9rem; letter-spacing: -.04em; }
+    .role { margin: 0; color: var(--muted); font-size: 1.05rem; }
+    .availability {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 14px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--status-bg);
+      color: var(--status-text);
+      font-size: .85rem;
+      font-weight: 600;
+    }
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      flex: none;
+      border-radius: 50%;
+      background: var(--status-dot);
+      animation: status-pulse 2s ease-out infinite;
+    }
+    @keyframes status-pulse {
+      0% { box-shadow: 0 0 0 0 var(--status-dot); }
+      70%, 100% { box-shadow: 0 0 0 5px transparent; }
+    }
+    .skills { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+    .skills-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .skills-header h2 { margin: 0; }
+    h2 { margin: 0 0 12px; font-size: .9rem; letter-spacing: .06em; text-transform: uppercase; }
+    .skill-list { display: grid; gap: 10px; list-style: none; margin: 0; padding: 0; }
+    .skill-list li {
+      display: grid;
+      grid-template-columns: 58px minmax(0, 1fr) 34px;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      font-size: .9rem;
+      font-weight: 600;
+      transition: transform .18s ease;
+    }
+    .skill-label { display: contents; }
+    .skill-name { grid-column: 1; grid-row: 1; }
+    .skill-percent { grid-column: 3; grid-row: 1; text-align: right; color: var(--muted); font-weight: 500; }
+    .skill-track { grid-column: 2; grid-row: 1; height: 6px; border-radius: 999px; background: var(--chip); overflow: hidden; }
+    .skill-fill {
+      width: var(--level);
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #5264c8, #65b9c6);
+      transform-origin: left;
+      animation: fill-skill .9s ease-out both;
+    }
+    @keyframes fill-skill {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+    @media (hover: hover) {
+      .skill-list li:hover {
+        transform: translateY(-3px);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .profile { transition: none; }
+      .profile:hover { transform: none; }
+      .status-dot { animation: none; }
+      .skill-fill { animation: none; }
+      .avatar-ring { animation: none; }
+      .skill-list li { transition: none; }
+      .skill-list li:hover { transform: none; }
+    }
+    .download-cv {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--chip);
+      color: var(--accent);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .download-cv:hover { border-color: var(--accent); }
+    .download-cv:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .download-cv svg { width: 18px; height: 18px; }
+  </style>
+</head>
+<body>
+  <main class="profile" aria-labelledby="profile-name">
+    <div class="banner">
+      <button class="theme-toggle" type="button" id="theme-toggle" aria-label="Switch to dark mode">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.9 13.2A9 9 0 0 1 10.8 3.1a9 9 0 1 0 10.1 10.1z"/></svg>
+      </button>
+    </div>
+    <div class="content">
+      <div class="avatar-ring" aria-hidden="true">
+        <div class="avatar">
+          <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2z"/></svg>
+        </div>
+      </div>
+      <h1 id="profile-name">Krishna Kawale</h1>
+      <p class="role">Software Developer</p>
+      <div class="availability"><span class="status-dot" aria-hidden="true"></span>Available for work</div>
+      <section class="skills" aria-labelledby="skills-heading">
+        <div class="skills-header">
+          <h2 id="skills-heading">Technical skills</h2>
+          <button class="download-cv" id="download-cv" type="button" aria-label="Download CV" title="Download CV">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg>
+          </button>
+        </div>
+        <ul class="skill-list">
+          <li>
+            <div class="skill-label"><span class="skill-name" id="react-label">React</span><span class="skill-percent">85%</span></div>
+            <div class="skill-track" role="progressbar" aria-labelledby="react-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="85"><div class="skill-fill" style="--level:85%"></div></div>
+          </li>
+          <li>
+            <div class="skill-label"><span class="skill-name" id="python-label">Python</span><span class="skill-percent">80%</span></div>
+            <div class="skill-track" role="progressbar" aria-labelledby="python-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80"><div class="skill-fill" style="--level:80%"></div></div>
+          </li>
+          <li>
+            <div class="skill-label"><span class="skill-name" id="java-label">Java</span><span class="skill-percent">75%</span></div>
+            <div class="skill-track" role="progressbar" aria-labelledby="java-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="75"><div class="skill-fill" style="--level:75%"></div></div>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </main>
+  <script>
+    const themeToggle = document.getElementById('theme-toggle');
+    themeToggle.addEventListener('click', () => {
+      const dark = document.documentElement.dataset.theme !== 'dark';
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      themeToggle.innerHTML = dark
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.9 13.2A9 9 0 0 1 10.8 3.1a9 9 0 1 0 10.1 10.1z"/></svg>';
+      themeToggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+    });
+    document.getElementById('download-cv').addEventListener('click', () => {
+      const name = document.getElementById('profile-name').textContent.trim();
+      const role = document.querySelector('.role').textContent.trim();
+      const skills = [...document.querySelectorAll('.skill-name')].map(item => item.textContent.trim());
+      const cv = document.implementation.createHTMLDocument(name + ' — CV');
+      const style = cv.createElement('style');
+      style.textContent = 'body{font-family:system-ui,sans-serif;max-width:720px;margin:48px auto;padding:0 24px;color:#18243a}h1{margin-bottom:4px}p{color:#53647c}h2{margin-top:32px;border-bottom:1px solid #dce4ef;padding-bottom:8px}li{margin:8px 0}';
+      cv.head.appendChild(style);
+      function addText(tag, value, parent = cv.body) {
+        const element = cv.createElement(tag);
+        element.textContent = value;
+        parent.appendChild(element);
+        return element;
+      }
+      addText('h1', name);
+      addText('p', role);
+      addText('h2', 'Technical skills');
+      const list = cv.createElement('ul');
+      cv.body.appendChild(list);
+      skills.forEach(skill => addText('li', skill, list));
+      const blob = new Blob(['<!DOCTYPE html>\n', cv.documentElement.outerHTML], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = (name || 'Profile') + ' - CV.html';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+  </script>
+</body>
+</html>
